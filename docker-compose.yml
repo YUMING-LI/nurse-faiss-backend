@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  faiss-back:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: faiss-back
+    container_name: faiss-back
+    env_file:
+      - /home/shduser/Docker_static/dept/.env
+    #ports:
+    #  - "80:80"
+
+    networks:
+      web:
+        aliases:
+          - faiss-back
+    expose: ["80"]
+    restart: always
+
+
+
+
+networks:
+  web:
+    external: true
+    name: shdnetwork
+

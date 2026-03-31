@@ -1,0 +1,7 @@
+flask
+flask-cors
+pymupdf
+pdfplumber
+psycopg2-binary
+python-dotenv
+waitress
