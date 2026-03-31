@@ -1,12 +1,12 @@
 version: "3.8"
 
 services:
-  faiss-back:
+  nurse-faiss-back:
     build:
       context: .
       dockerfile: Dockerfile
-    image: faiss-back
-    container_name: faiss-back
+    image: nurse-faiss-back
+    container_name: nurse-faiss-back
     env_file:
       - /home/shduser/Docker_static/dept/.env
     #ports:
@@ -15,7 +15,7 @@ services:
     networks:
       web:
         aliases:
-          - faiss-back
+          - nurse-faiss-back
     expose: ["80"]
     restart: always
     deploy:
