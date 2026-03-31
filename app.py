@@ -32,7 +32,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
-CORS(app, resources={r"/api/*": {"origins": "*"}})
+app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100MB
+
+_allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+CORS(app, resources={r"/api/*": {"origins": _allowed_origins or "*"}})
 
 # ─────────────────────────────────────────────
 # 啟動時自動建表（省去手動 /api/setup）
@@ -174,9 +177,14 @@ def process_pdf(pdf_bytes: bytes) -> list:
 
                 for fid, (dist, f, i) in best_for_fig.items():
                     pix = fitz.Pixmap(doc, i["xref"])
-                    if pix.n > 4:
-                        pix = fitz.Pixmap(fitz.csRGB, pix)
-                    image_bytes = pix.tobytes("png")
+                    try:
+                        if pix.n > 4:
+                            pix2 = fitz.Pixmap(fitz.csRGB, pix)
+                            pix = None
+                            pix = pix2
+                        image_bytes = pix.tobytes("png")
+                    finally:
+                        pix = None
 
                     results.append({
                         "figure_id":   fid,
@@ -504,5 +512,5 @@ def too_large(e):
 
 
 if __name__ == "__main__":
-    print("🚀 後端啟動於 http://localhost:80")
-    app.run(debug=True, port=80, host="0.0.0.0")
+    debug = os.getenv("DEBUG", "0").strip() == "1"
+    app.run(debug=debug, port=80, host="0.0.0.0")

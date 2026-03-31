@@ -16,9 +16,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 複製程式碼
 COPY . .
 
+# 建立非 root 使用者
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
 # 環境變數
 ENV PYTHONUNBUFFERED=1
 ENV PORT=80
 
-# 啟動目前的 Flask app.py
-CMD ["python", "app.py"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl -f http://localhost/api/health || exit 1
+
+CMD ["gunicorn", "--bind", "0.0.0.0:80", "--workers", "2", "--timeout", "120", "app:app"]
